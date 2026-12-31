@@ -30,6 +30,27 @@ python reproduce.py computer PORT
 - `boards` needs two boards and runs test 1: a new link each time, with the offset the controller names and how far the link moves.
 - `computer` needs one board and a computer with Bluetooth. It names each offset in turn on a new link and times the answers, which on a Mac with a Bluetooth mouse connected is test 2.
 
+`computer`, on a Mac with macOS 26.5 and a Logitech MX Vertical connected:
+
+| Offset named | Link moved by | 20 bytes, slowest | 240 bytes, slowest |
+|---|---|---|---|
+| 6 (the controller's own) | 6 | 44 ms | 45 ms |
+| none | 0 | 30 ms | 44 ms |
+| 0 | 0 | 44 ms | 44 ms |
+| 1 | 1 | 30 ms | 45 ms |
+| 2 | 2 | 59 ms | 59 ms |
+| 3 | 3 | 45 ms | 60 ms |
+| **4** | **4** | **44 ms** | **3830 ms** |
+| 5 | refused, 0x23b | | |
+| 6 | 6 | 59 ms | 45 ms |
+| 7 | 7 | 45 ms | 60 ms |
+| 8 | 8 | 44 ms | 45 ms |
+| 9 | 9 | 44 ms | 30 ms |
+| **10** | **10** | **45 ms** | **2415 ms** |
+| 11 | refused, 0x23b | | |
+
+The Mac refuses 5 and 11, which are the mouse's own. In the ones just before them, 4 and 10, long messages stall.
+
 The tests can also be done by hand, as below.
 
 ## Test 1: a single link, nothing else running

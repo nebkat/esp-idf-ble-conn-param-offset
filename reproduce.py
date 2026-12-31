@@ -103,6 +103,9 @@ def boards(a, b, links):
             continue
         time.sleep(0.5)
         named, moved, _ = a.request(connected[1])
+        start = len(b.lines)
+        a.command(f"drop {connected[1]}", "disconnected")
+        b.wait("disconnected", start)
         print(f"| {i + 1} | {named} | {moved} |", flush=True)
         count["links"] += 1
         count["named"] += named not in (None, NO_OFFSET)

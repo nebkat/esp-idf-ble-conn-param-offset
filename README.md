@@ -2,7 +2,7 @@
 
 When an ESP32-S3 peripheral asks for new connection parameters, its Bluetooth controller fills in `Offset0` of the `LL_CONNECTION_PARAM_REQ`, even when that link is the only thing it is doing. The central moves the link there, without the peripheral knowing what else the central has at that position. On a Mac with a Bluetooth mouse this can stall the link for seconds at a time.
 
-This program shows the offsets in each request, and can replace them. It runs on two ESP32-S3 boards, both with the same firmware, controlled from a serial console. A Mac is only needed for the second test.
+This program shows the offsets in each request, and can replace them. It runs on one or two ESP32-S3 boards, both with the same firmware, controlled by a script or from a serial console.
 
 An offset counts in steps of 1.25 ms from where the link is now. The console calls them slots: a link with a 15 ms interval has 12, 0 to 11, and a request can name up to 6, best first.
 
@@ -18,6 +18,19 @@ idf.py -p PORT flash monitor
 ```
 
 The console is on the chip's own USB port. `sdkconfig.defaults` says how to move it to a UART.
+
+## Run the tests with a script
+
+```
+pip install pyserial bleak
+python reproduce.py boards PORT_A PORT_B
+python reproduce.py computer PORT
+```
+
+- `boards` needs two boards and runs test 1: a new link each time, with the offset the controller names and how far the link moves.
+- `computer` needs one board and a computer with Bluetooth. It names each offset in turn on a new link and times the answers, which on a Mac with a Bluetooth mouse connected is test 2.
+
+The tests can also be done by hand, as below.
 
 ## Test 1: a single link, nothing else running
 
@@ -41,7 +54,7 @@ This happened for the first request on each of 59 new links. The offset stays ne
 
 ## Test 2: a Mac stalls the link just before its mouse
 
-Board B acts as the mouse. Close the Bluetooth pane of System Settings first: the pairing request doesn't show while it is open.
+With a real Bluetooth mouse connected to the Mac, one board is enough: skip to step 3. Otherwise board B acts as the mouse. Close the Bluetooth pane of System Settings first: the pairing request doesn't show while it is open.
 
 1. Board B: `mouse on`, which restarts it, then `adv`
 2. Mac: connect to `mouse-xxxx` from an app such as LightBlue, and accept the pairing request

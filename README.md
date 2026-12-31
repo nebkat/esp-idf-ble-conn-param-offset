@@ -94,6 +94,15 @@ Counted from where the Mac first puts the link, it refuses slot 4, the mouse's o
 
 Afterwards, remove `mouse-xxxx` from the Mac's Bluetooth settings.
 
+## The same on an iPad and an Android phone
+
+With board B paired as the mouse, an app connected to board A, and the link moved through all 12 slots at 15 ms, nothing stalled:
+
+| | Mouse interval | Slots it moved the link to | 240 bytes, slowest |
+|---|---|---|---|
+| iPad (iPadOS 26.7.1) | 15 ms | all but the mouse's own | 59 ms |
+| Samsung phone (Android 17) | 7.5 ms | all but the mouse's own two and the ones just before them | 89 ms |
+
 ## Commands
 
 | Command | |

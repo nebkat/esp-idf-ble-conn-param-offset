@@ -6,6 +6,8 @@ This program shows the offsets in each request, and can replace them. It runs on
 
 An offset counts in steps of 1.25 ms from where the link is now. The console calls them slots: a link with a 15 ms interval has 12, 0 to 11, and a request can name up to 6, best first.
 
+Reported upstream as [espressif/esp-idf#19839](https://github.com/espressif/esp-idf/issues/19839), with an option that avoids it in [espressif/esp-idf#19840](https://github.com/espressif/esp-idf/pull/19840).
+
 ## Flash
 
 Flash both boards from the browser in one click with [ESP Web Toolkit](https://nebkat.github.io/esp-web-toolkit/#/oneclick?bundle=https%3A%2F%2Fraw.githubusercontent.com%2Fnebkat%2Fesp-idf-ble-conn-param-offset%2Fbundle%2Fble-conn-param-offset-esp32s3.zip) (Chrome or Edge), and use its [Monitor](https://nebkat.github.io/esp-web-toolkit/#/monitor) as the console, with one tab for each board.

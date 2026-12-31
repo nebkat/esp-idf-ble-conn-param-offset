@@ -1,0 +1,64 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  NAME: ble-conn-param-offset-esp32s3
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.1.1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py set-target esp32s3
+          idf.py build
+          idf.py merge-bin -f raw -o "$NAME-merged.bin"
+      - name: Assemble
+        shell: bash
+        run: |
+          mkdir -p bundle out
+          cp build/partition_table/partition-table.bin bundle/partition_table.bin
+          cp build/bootloader/bootloader.bin bundle/bootloader.bin
+          cp build/ble_conn_param_offset.bin bundle/@factory.bin
+          python3 -c 'import shutil, sys; shutil.make_archive(f"out/{sys.argv[1]}", "zip", "bundle")' "$NAME"
+          cp "build/$NAME-merged.bin" out/
+          cp build/ble_conn_param_offset.bin "out/$NAME-app.bin"
+          cp build/ble_conn_param_offset.elf "out/$NAME.elf"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAME }}
+          path: out
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.NAME }}
+          path: out
+      - name: Publish the bundle to the bundle branch
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir branch && cp "out/$NAME.zip" branch/ && cd branch
+          git init -q -b bundle
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "ESP Web Toolkit bundle built from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" bundle
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create "${GITHUB_REF_NAME}" out/* --repo "${GITHUB_REPOSITORY}" --title "${GITHUB_REF_NAME}" --notes "ESP32-S3 build with ESP-IDF v6.1.1. \`$NAME-merged.bin\` is the full image to flash at 0x0; \`$NAME-app.bin\` is the app alone, for the factory partition at 0x10000; the \`.zip\` is the ESP Web Toolkit bundle."
